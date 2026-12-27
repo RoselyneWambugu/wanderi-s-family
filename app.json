@@ -1,0 +1,18 @@
+{
+  "expo": {
+    "name": "Wanderi Family",
+    "slug": "wanderi-family",
+    "scheme": "wanderifamily",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      "expo-splash-screen",
+      "expo-font",
+      "expo-sharing",
+      "expo-image",
+      "@react-native-community/datetimepicker"
+    ]
+  }
+}
