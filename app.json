@@ -8,11 +8,49 @@
     "plugins": [
       "expo-router",
       "expo-status-bar",
-      "expo-splash-screen",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#12551B",
+          "image": "./assets/adaptive-icon.png",
+          "imageWidth": 200
+        }
+      ],
       "expo-font",
-      "expo-sharing",
       "expo-image",
-      "@react-native-community/datetimepicker"
-    ]
+      "@react-native-community/datetimepicker",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Wanderi Family uses your photos so you can add them to albums and save albums to your phone."
+        }
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Wanderi Family uses your photos so you can add them to albums and save albums to your phone.",
+          "savePhotosPermission": "Wanderi Family uses your photos so you can add them to albums and save albums to your phone."
+        }
+      ],
+      "expo-notifications"
+    ],
+    "userInterfaceStyle": "light",
+    "icon": "./assets/icon.png",
+    "backgroundColor": "#F9F9F5",
+    "ios": {
+      "bundleIdentifier": "ke.wanderi.family",
+      "supportsTablet": false
+    },
+    "android": {
+      "package": "ke.wanderi.family",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#12551B"
+      }
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    }
   }
 }

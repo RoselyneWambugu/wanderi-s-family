@@ -1,0 +1,109 @@
+import DateTimePicker from '@react-native-community/datetimepicker';
+import { Image } from 'expo-image';
+import { useLocalSearchParams } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { Platform, Pressable, ScrollView, Switch, Text, View } from 'react-native';
+import { store } from '../../data';
+import type { LocalImage } from '../../data/types';
+import { clock, longDate } from '../../lib/dates';
+import { pickImages } from '../../lib/pick';
+import { refreshReminders } from '../../lib/reminders';
+import { C } from '../../theme';
+import { Button, Field, goBack, Header, Note, Screen } from '../../ui';
+
+const noon = () => {
+  const d = new Date();
+  d.setDate(d.getDate() + 1);
+  d.setHours(12, 0, 0, 0);
+  return d;
+};
+
+export default function EditEvent() {
+  const { id } = useLocalSearchParams<{ id?: string }>();
+  const [text, setText] = useState({ title: '', location: '', host: '', description: '' });
+  const [when, setWhen] = useState(noon);
+  const [yearly, setYearly] = useState(true);
+  const [image, setImage] = useState<string | null>(null);
+  const [picked, setPicked] = useState<LocalImage>();
+  const [picking, setPicking] = useState<'date' | 'time' | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [ready, setReady] = useState(!id);
+
+  useEffect(() => {
+    if (!id) return;
+    store
+      .listEvents()
+      .then((events) => {
+        const e = events.find((x) => x.id === id);
+        if (!e) return setError('This event could not be found.');
+        setText({ title: e.title, location: e.location, host: e.host, description: e.description });
+        setWhen(new Date(e.startsAt));
+        setYearly(e.yearly);
+        setImage(e.image);
+        setReady(true);
+      })
+      .catch((e) => setError(e.message));
+  }, [id]);
+
+  const field = (key: keyof typeof text) => ({ value: text[key], onChangeText: (v: string) => setText((t) => ({ ...t, [key]: v })) });
+
+  const save = async () => {
+    if (!text.title.trim()) return setError('Give the event a name.');
+    setBusy(true);
+    setError('');
+    try {
+      await store.saveEvent({ id, ...text, title: text.title.trim(), startsAt: when.toISOString(), yearly, image }, picked);
+      store.listEvents().then(refreshReminders).catch(() => {});
+      goBack();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+      setBusy(false);
+    }
+  };
+
+  const shown = picked?.uri ?? image;
+  return (
+    <Screen>
+      <Header back title={id ? 'Edit event' : 'New event'} />
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 40 }}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={shown ? 'Change the picture' : 'Add a picture'}
+          onPress={() => pickImages(false).then((p) => p[0] && setPicked(p[0])).catch((e) => setError(e.message))}
+          style={{ height: 150, borderRadius: 18, overflow: 'hidden', borderWidth: 2, borderStyle: 'dashed', borderColor: C.green, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center', marginBottom: 14 }}
+        >
+          {shown ? <Image source={shown} style={{ width: '100%', height: '100%' }} contentFit="cover" /> : <Text style={{ color: C.green, fontWeight: '700' }}>Add a picture</Text>}
+        </Pressable>
+        <Field label="Event name" maxLength={120} {...field('title')} />
+        <View style={{ gap: 8, marginBottom: 12 }}>
+          <Button quiet icon="calendar-outline" label={longDate(when)} onPress={() => setPicking('date')} />
+          <Button quiet icon="time-outline" label={clock(when)} onPress={() => setPicking('time')} />
+        </View>
+        {picking && Platform.OS !== 'web' && (
+          <View>
+            <DateTimePicker
+              value={when}
+              mode={picking}
+              display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+              onChange={(event, value) => {
+                if (Platform.OS === 'android') setPicking(null);
+                if (value && event.type !== 'dismissed') setWhen(value);
+              }}
+            />
+            {Platform.OS === 'ios' && <Button quiet label="Done" onPress={() => setPicking(null)} />}
+          </View>
+        )}
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginVertical: 8 }}>
+          <Text style={{ fontWeight: '600', color: C.ink }}>Repeats every year</Text>
+          <Switch accessibilityLabel="Repeats every year" value={yearly} onValueChange={setYearly} trackColor={{ true: C.green }} />
+        </View>
+        <Field label="Where" maxLength={200} {...field('location')} />
+        <Field label="Host" maxLength={120} {...field('host')} />
+        <Field label="What it is about" multiline maxLength={2000} {...field('description')} />
+        <Note bad>{error}</Note>
+        {ready && <Button label="Save event" onPress={save} busy={busy} />}
+      </ScrollView>
+    </Screen>
+  );
+}

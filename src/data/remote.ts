@@ -1,0 +1,101 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Contact, FamilyEvent, LocalImage, Photo, Store, Tag } from './types';
+
+const BUCKET = 'media';
+
+/** Shares everything between phones through Supabase. */
+export function remoteStore(db: SupabaseClient, readBytes: (uri: string) => Promise<ArrayBuffer>): Store {
+  const check = <T>(result: { data: T; error: { message: string } | null }): NonNullable<T> => {
+    if (result.error) throw new Error(result.error.message);
+    return result.data as NonNullable<T>;
+  };
+  const url = (path: string) => db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+  const upload = async (folder: string, image: LocalImage) => {
+    const path = `${folder}/${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}.jpg`;
+    check(await db.storage.from(BUCKET).upload(path, await readBytes(image.uri), { contentType: 'image/jpeg' }));
+    return path;
+  };
+  const toPhoto = (r: any): Photo => ({ id: r.id, albumId: r.album_id, uri: url(r.path), width: r.width, height: r.height });
+  // The stored value is the bucket path; screens get the full address.
+  const pathOf = (address: string | null) => (address ? decodeURIComponent(address.split(`/${BUCKET}/`)[1] ?? '') || null : null);
+
+  return {
+    shared: true,
+    async listEvents() {
+      return check(await db.from('events').select('*')).map(
+        (r: any): FamilyEvent => ({
+          id: r.id,
+          title: r.title,
+          description: r.description,
+          location: r.location,
+          host: r.host,
+          startsAt: r.starts_at,
+          yearly: r.yearly,
+          image: r.image_path ? url(r.image_path) : null,
+        }),
+      );
+    },
+    async saveEvent(e, picked) {
+      const row = {
+        title: e.title,
+        description: e.description,
+        location: e.location,
+        host: e.host,
+        starts_at: e.startsAt,
+        yearly: e.yearly,
+        image_path: picked ? await upload('events', picked) : pathOf(e.image),
+      };
+      check(e.id ? await db.from('events').update(row).eq('id', e.id) : await db.from('events').insert(row));
+    },
+    async listAlbums() {
+      const rows = check(await db.from('albums').select('id,title,photos(path,created_at)').order('created_at', { ascending: false }));
+      return rows.map((r: any) => {
+        const first = [...r.photos].sort((a: any, b: any) => a.created_at.localeCompare(b.created_at))[0];
+        return { id: r.id, title: r.title, count: r.photos.length, cover: first ? url(first.path) : null };
+      });
+    },
+    async createAlbum(title) {
+      return (check(await db.from('albums').insert({ title }).select('id').single()) as any).id;
+    },
+    async listPhotos(albumId) {
+      return check(await db.from('photos').select('*').eq('album_id', albumId).order('created_at')).map(toPhoto);
+    },
+    async getPhoto(id) {
+      const row = check(await db.from('photos').select('*').eq('id', id).maybeSingle());
+      return row ? toPhoto(row) : null;
+    },
+    async addPhoto(albumId, image) {
+      const path = await upload(`albums/${albumId}`, image);
+      check(await db.from('photos').insert({ album_id: albumId, path, width: image.width, height: image.height }));
+    },
+    async listTags(photoId) {
+      return check(await db.from('tags').select('*').eq('photo_id', photoId)).map(
+        (r: any): Tag => ({ id: r.id, photoId: r.photo_id, name: r.name, x: r.x, y: r.y }),
+      );
+    },
+    async addTag(t) {
+      check(await db.from('tags').insert({ photo_id: t.photoId, name: t.name, x: t.x, y: t.y }));
+    },
+    async removeTag(id) {
+      check(await db.from('tags').delete().eq('id', id));
+    },
+    async searchPhotos(name) {
+      const wanted = name.trim().replace(/[\\%_]/g, '\\$&');
+      if (!wanted) return [];
+      const rows = check(await db.from('tags').select('photos(*)').ilike('name', `%${wanted}%`));
+      const unique = new Map(rows.map((r: any) => [r.photos.id, toPhoto(r.photos)]));
+      return [...unique.values()];
+    },
+    async knownNames() {
+      const tags = check(await db.from('tags').select('name'));
+      const contacts = check(await db.from('contacts').select('name'));
+      return [...new Set([...tags, ...contacts].map((r: any) => r.name as string))].sort();
+    },
+    async listContacts() {
+      return check(await db.from('contacts').select('id,name,relation,phone,email,town').order('name')) as Contact[];
+    },
+    async saveContact({ id, ...row }) {
+      check(id ? await db.from('contacts').update(row).eq('id', id) : await db.from('contacts').insert(row));
+    },
+  };
+}
