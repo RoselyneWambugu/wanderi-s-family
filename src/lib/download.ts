@@ -31,7 +31,16 @@ export async function download(uris: string[], title: string): Promise<string> {
     for (const [i, uri] of uris.entries()) await media.Asset.create((await toCache(uri, names[i])).uri);
     return `Saved ${count} to Photos.`;
   }
-  const folder = await Directory.pickDirectoryAsync();
+  let folder: Directory;
+  try {
+    folder = await Directory.pickDirectoryAsync();
+  } catch (e) {
+    // Going back out of the folder chooser is not a fault.
+    if (/cancel/i.test(e instanceof Error ? e.message : String(e))) {
+      return 'Nothing was saved. To save, choose a folder and tap "Use this folder".';
+    }
+    throw e;
+  }
   for (const [i, uri] of uris.entries()) {
     const source = await toCache(uri, names[i]);
     folder.createFile(names[i], 'image/jpeg').write(await source.bytes());
