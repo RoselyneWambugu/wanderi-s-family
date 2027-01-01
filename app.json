@@ -18,7 +18,57 @@
       ],
       "expo-font",
       "expo-image",
-      "@react-native-community/datetimepicker",
+      [
+        "@react-native-community/datetimepicker",
+        {
+          "android": {
+            "datePicker": {
+              "colorAccent": {
+                "light": "#8F3E43",
+                "dark": "#8F3E43"
+              },
+              "colorControlActivated": {
+                "light": "#8F3E43",
+                "dark": "#8F3E43"
+              },
+              "textColorPrimary": {
+                "light": "#39201E",
+                "dark": "#39201E"
+              },
+              "textColorSecondary": {
+                "light": "#7A6461",
+                "dark": "#7A6461"
+              },
+              "textColorPrimaryInverse": {
+                "light": "#FFFFFF",
+                "dark": "#FFFFFF"
+              }
+            },
+            "timePicker": {
+              "background": {
+                "light": "#FCFAF8",
+                "dark": "#FCFAF8"
+              },
+              "headerBackground": {
+                "light": "#8F3E43",
+                "dark": "#8F3E43"
+              },
+              "numbersBackgroundColor": {
+                "light": "#FBE6D4",
+                "dark": "#FBE6D4"
+              },
+              "numbersSelectorColor": {
+                "light": "#8F3E43",
+                "dark": "#8F3E43"
+              },
+              "numbersTextColor": {
+                "light": "#39201E",
+                "dark": "#39201E"
+              }
+            }
+          }
+        }
+      ],
       [
         "expo-image-picker",
         {

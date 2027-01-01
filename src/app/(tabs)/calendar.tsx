@@ -35,7 +35,7 @@ export default function Calendar() {
         <View style={s.month}>
           <View style={s.monthBar}>
             <Round icon="chevron-back" label="Previous month" onPress={() => move(-1)} />
-            <Text style={s.heading}>{MONTHS[shown.month]} {shown.year}</Text>
+            <Text style={[s.heading, { color: C.cream, fontSize: 24 }]}>{MONTHS[shown.month]} {shown.year}</Text>
             <Round icon="chevron-forward" label="Next month" onPress={() => move(1)} />
           </View>
           <View style={s.grid}>
@@ -53,7 +53,7 @@ export default function Calendar() {
                       onPress={() => open(found[0])}
                       style={[s.day, found.length > 0 && { backgroundColor: C.gold }, isToday(day) && s.today]}
                     >
-                      <Text style={{ color: C.ink, fontWeight: found.length ? '800' : '400' }}>{day}</Text>
+                      <Text style={{ color: found.length ? C.dark : C.cream, fontWeight: found.length ? '800' : '400' }}>{day}</Text>
                     </Pressable>
                   )}
                 </View>
@@ -98,14 +98,14 @@ export default function Calendar() {
 }
 
 const s = StyleSheet.create({
-  month: { backgroundColor: C.card, borderRadius: 20, padding: 10 },
+  month: { backgroundColor: C.primary, borderRadius: 24, borderBottomRightRadius: 56, padding: 10, paddingBottom: 16 },
   monthBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   heading: { fontFamily: SERIF, fontSize: 20, color: C.ink },
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
-  weekday: { width: '14.28%', textAlign: 'center', fontSize: 12, color: C.mute, marginVertical: 6 },
+  weekday: { width: '14.28%', textAlign: 'center', fontSize: 12, fontWeight: '700', color: C.gold, marginVertical: 8 },
   cell: { width: '14.28%', alignItems: 'center', height: 38, justifyContent: 'center' },
   day: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
-  today: { borderWidth: 2, borderColor: C.primary },
+  today: { borderWidth: 2, borderColor: C.cream },
   next: { marginTop: 14, borderRadius: 20, overflow: 'hidden', backgroundColor: C.card, boxShadow: '0 6px 18px rgba(57,32,30,0.14)' },
   mute: { color: C.mute, fontSize: 14, marginTop: 2 },
   row: { flexDirection: 'row', gap: 14, alignItems: 'center', paddingVertical: 12, borderBottomWidth: 1, borderColor: C.line },
