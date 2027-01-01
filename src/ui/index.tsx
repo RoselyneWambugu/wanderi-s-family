@@ -34,10 +34,10 @@ export function Border() {
   );
 }
 
-export function Screen({ children, border = true }: { children: ReactNode; border?: boolean }) {
+export function Screen({ children, border = true, avoidKeyboard = true }: { children: ReactNode; border?: boolean; avoidKeyboard?: boolean }) {
   const { top } = useSafeAreaInsets();
   return (
-    <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: C.bg, paddingTop: top }}>
+    <KeyboardAvoidingView behavior="padding" enabled={avoidKeyboard} style={{ flex: 1, backgroundColor: C.bg, paddingTop: top }}>
       {border && <Border />}
       {children}
     </KeyboardAvoidingView>

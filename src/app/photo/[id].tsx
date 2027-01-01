@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { useLocalSearchParams } from 'expo-router';
 import { useRef, useState } from 'react';
-import { Alert, FlatList, Platform, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
+import { Alert, Dimensions, FlatList, Platform, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import { Text } from '../../ui/Text';
 import { store } from '../../data';
 import type { Photo, Tag } from '../../data/types';
@@ -12,7 +12,9 @@ import { Button, Field, goBack, Note, Round, Screen, useData } from '../../ui';
 
 export default function PhotoView() {
   const { id: opened } = useLocalSearchParams<{ id: string }>();
-  const { width, height } = useWindowDimensions();
+  const { width } = useWindowDimensions();
+  // The whole screen's height: the keyboard opening must not resize the photo.
+  const { height } = Dimensions.get('screen');
   const [gallery] = useState(() => galleryFor(opened));
   const [index, setIndex] = useState(() => Math.max(gallery.findIndex((x) => x.id === opened), 0));
   const id = gallery[index]?.id ?? opened;
@@ -25,7 +27,7 @@ export default function PhotoView() {
   const [name, setName] = useState('');
   const [message, setMessage] = useState('');
   const pages = useRef<FlatList<Photo>>(null);
-  const pageHeight = height * 0.6;
+  const pageHeight = height * 0.55;
   const shownTags = (tags.data ?? []).filter((t) => t.photoId === id);
 
   const show = (next: number) => {
@@ -105,12 +107,33 @@ export default function PhotoView() {
   };
 
   return (
-    <Screen border={false}>
+    <Screen border={false} avoidKeyboard={false}>
       <View style={{ flex: 1, backgroundColor: C.night }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', padding: 16 }}>
           <Round icon="chevron-back" label="Back" onPress={goBack} />
           <Round icon="download-outline" label="Download photo" onPress={() => p && act(() => download([p.uri], 'Wanderi photo'))} />
         </View>
+        {spot && (
+          // Above the photo, so the keyboard never covers it and nothing has to move out of its way.
+          <View style={{ backgroundColor: C.bg, borderRadius: 24, padding: 14, marginHorizontal: 8, marginBottom: 10 }}>
+            <Field label="Who is this?" autoFocus maxLength={80} value={name} onChangeText={setName} onSubmitEditing={() => tag(name)} />
+            {suggestions.length > 0 && (
+              <ScrollView horizontal keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, marginBottom: 12 }} contentContainerStyle={{ gap: 8 }}>
+                {suggestions.map((n) => (
+                  <Pressable key={n} accessibilityRole="button" onPress={() => tag(n)} style={{ borderWidth: 2, borderColor: C.line, backgroundColor: C.card, borderRadius: 14, paddingHorizontal: 14, minHeight: 44, justifyContent: 'center' }}>
+                    <Text style={{ color: C.ink, fontWeight: '600' }}>{n}</Text>
+                  </Pressable>
+                ))}
+              </ScrollView>
+            )}
+            <View style={{ flexDirection: 'row', gap: 10 }}>
+              <View style={{ flex: 1 }}>
+                <Button label="Save name" onPress={() => tag(name)} />
+              </View>
+              <Button quiet label="Cancel" onPress={() => { setSpot(null); setName(''); }} />
+            </View>
+          </View>
+        )}
         <ScrollView keyboardShouldPersistTaps="handled">
           {photos.length > 0 && (
             <FlatList
@@ -149,22 +172,6 @@ export default function PhotoView() {
           <Text accessibilityLiveRegion="polite" style={{ color: C.cream, padding: 20 }}>
             {message || single.error || tags.error || 'Tap a face to add a name. Hold a name to remove it. Swipe to see more.'}
           </Text>
-          {spot && (
-            <View style={{ backgroundColor: C.bg, borderRadius: 24, padding: 18, marginHorizontal: 8, marginBottom: 24 }}>
-              <Field label="Who is this?" autoFocus maxLength={80} value={name} onChangeText={setName} onSubmitEditing={() => tag(name)} />
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
-                {suggestions.map((n) => (
-                  <Pressable key={n} accessibilityRole="button" onPress={() => tag(n)} style={{ borderWidth: 2, borderColor: C.line, backgroundColor: C.card, borderRadius: 14, paddingHorizontal: 14, minHeight: 44, justifyContent: 'center' }}>
-                    <Text style={{ color: C.ink, fontWeight: '600' }}>{n}</Text>
-                  </Pressable>
-                ))}
-              </View>
-              <View style={{ gap: 8 }}>
-                <Button label="Save name" onPress={() => tag(name)} />
-                <Button quiet label="Cancel" onPress={() => { setSpot(null); setName(''); }} />
-              </View>
-            </View>
-          )}
           <Note bad>{names.error}</Note>
         </ScrollView>
       </View>
