@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -7,7 +8,7 @@ import { store } from '../../data';
 import type { FamilyEvent } from '../../data/types';
 import { clock, countdown, inYear, longDate, MONTHS, monthCells, upcoming } from '../../lib/dates';
 import { C, SERIF } from '../../theme';
-import { Border, Header, Note, PhoneOnlyNote, Round, Screen, useData } from '../../ui';
+import { Border, Button, Header, Note, PhoneOnlyNote, Round, Screen, useData } from '../../ui';
 
 const open = (event: FamilyEvent) => router.push({ pathname: '/event/[id]', params: { id: event.id } });
 
@@ -62,6 +63,7 @@ export default function Calendar() {
           </View>
         </View>
 
+        <Text accessibilityRole="header" style={[s.heading, { marginTop: 20 }]}>Upcoming events</Text>
         {next ? (
           <Pressable accessibilityRole="button" onPress={() => open(next.event)} style={s.next}>
             {next.event.image && <Image source={next.event.image} style={{ height: 140 }} contentFit="cover" />}
@@ -74,10 +76,16 @@ export default function Calendar() {
             </View>
           </Pressable>
         ) : (
-          <Note>No events coming up. Tap the + button to add the first one.</Note>
+          <View style={s.empty}>
+            <Ionicons name="calendar-outline" size={32} color={C.primary} />
+            <Text style={{ fontWeight: '700', color: C.ink }}>No upcoming events yet</Text>
+            <Text style={[s.mute, { textAlign: 'center' }]}>Add a birthday, wedding or get-together.</Text>
+            <View style={{ alignSelf: 'stretch', marginTop: 8 }}>
+              <Button label="Add an event" onPress={() => router.push('/event/edit')} />
+            </View>
+          </View>
         )}
 
-        {later.length > 0 && <Text style={[s.heading, { marginTop: 20 }]}>Coming later</Text>}
         {later.map(({ event, when }) => (
           <Pressable key={event.id} accessibilityRole="button" onPress={() => open(event)} style={s.row}>
             <View style={s.tile}>
@@ -106,7 +114,8 @@ const s = StyleSheet.create({
   cell: { width: '14.28%', alignItems: 'center', height: 38, justifyContent: 'center' },
   day: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
   today: { borderWidth: 2, borderColor: C.cream },
-  next: { marginTop: 14, borderRadius: 20, overflow: 'hidden', backgroundColor: C.card, boxShadow: '0 6px 18px rgba(57,32,30,0.14)' },
+  next: { marginTop: 10, borderRadius: 20, overflow: 'hidden', backgroundColor: C.card, boxShadow: '0 6px 18px rgba(57,32,30,0.14)' },
+  empty: { marginTop: 10, borderRadius: 20, backgroundColor: C.cream, padding: 18, alignItems: 'center', gap: 4 },
   mute: { color: C.mute, fontSize: 14, marginTop: 2 },
   row: { flexDirection: 'row', gap: 14, alignItems: 'center', paddingVertical: 12, borderBottomWidth: 1, borderColor: C.line },
   tile: { width: 52, height: 56, borderRadius: 14, backgroundColor: C.primary, alignItems: 'center', justifyContent: 'center' },
