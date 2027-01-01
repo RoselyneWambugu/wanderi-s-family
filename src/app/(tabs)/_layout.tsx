@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Tabs } from 'expo-router';
-import { C } from '../../theme';
+import { C, SANS } from '../../theme';
 
 const tab = (title: string, icon: keyof typeof Ionicons.glyphMap) => ({
   title,
@@ -9,7 +9,7 @@ const tab = (title: string, icon: keyof typeof Ionicons.glyphMap) => ({
 
 export default function TabsLayout() {
   return (
-    <Tabs screenOptions={{ headerShown: false, tabBarActiveTintColor: C.green, tabBarInactiveTintColor: C.mute }}>
+    <Tabs screenOptions={{ headerShown: false, tabBarActiveTintColor: C.primary, tabBarInactiveTintColor: C.mute, tabBarLabelStyle: { fontFamily: SANS['600'], lineHeight: 16 } }}>
       <Tabs.Screen name="calendar" options={tab('Calendar', 'calendar-outline')} />
       <Tabs.Screen name="albums" options={tab('Albums', 'images-outline')} />
       <Tabs.Screen name="find" options={tab('Find', 'search-outline')} />

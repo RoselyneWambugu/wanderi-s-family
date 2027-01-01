@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
-import { Linking, Pressable, ScrollView, Text, View } from 'react-native';
+import { Linking, Pressable, ScrollView, View } from 'react-native';
+import { Text } from '../../ui/Text';
 import { store } from '../../data';
 import { C } from '../../theme';
 import { Button, Header, Note, PhoneOnlyNote, Round, Screen, useData } from '../../ui';
@@ -17,7 +18,7 @@ export default function Family() {
         {contacts?.map((c) => (
           <View key={c.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, borderBottomWidth: 1, borderColor: C.line }}>
             <Pressable accessibilityRole="button" onPress={() => edit(c.id)} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-              <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: C.green, alignItems: 'center', justifyContent: 'center' }}>
+              <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: C.primary, alignItems: 'center', justifyContent: 'center' }}>
                 <Text style={{ color: '#fff', fontWeight: '800', fontSize: 20 }}>{c.name[0]?.toUpperCase()}</Text>
               </View>
               <View style={{ flex: 1 }}>

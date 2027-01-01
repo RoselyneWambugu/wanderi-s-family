@@ -1,6 +1,12 @@
+// Colours from the family's chosen palette.
 export const C = {
-  bg: '#F9F9F5', card: '#FFFFFF', ink: '#141A14', green: '#1B6519', deep: '#12551B',
-  lime: '#A3D13A', olive: '#4C7A12', forest: '#0F3D1C', night: '#0F2414', pale: '#E7ECDD',
-  mute: '#5B665A', line: '#E3E8DE', danger: '#A32A1E',
+  primary: '#8F3E43', dark: '#39201E', tan: '#BB8A52', gold: '#FFBA00',
+  bg: '#FCFAF8', card: '#FFFFFF', ink: '#39201E', mute: '#7A6461',
+  pale: '#FEEBEB', cream: '#FBE6D4', line: '#F0E0DD', night: '#2C2321', danger: '#B3261E',
 };
-export const GRADIENT = ['#2A7418', '#12551B'] as const;
+
+/** Headings use the serif; everything else is Barlow. */
+export const SERIF = 'DMSerifDisplay_400Regular';
+export const SANS = {
+  '400': 'Barlow_400Regular', '500': 'Barlow_500Medium', '600': 'Barlow_600SemiBold', '700': 'Barlow_700Bold',
+} as const;

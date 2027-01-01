@@ -1,19 +1,20 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Linking, Pressable, ScrollView, Text, View } from 'react-native';
+import { Linking, Pressable, ScrollView, View } from 'react-native';
+import { Text } from '../../ui/Text';
 import { store } from '../../data';
 import { clock, longDate, nextDate } from '../../lib/dates';
-import { C } from '../../theme';
+import { C, SERIF } from '../../theme';
 import { Border, Button, goBack, Note, Round, Screen, useData } from '../../ui';
 
 function Fact({ icon, title, detail, onPress }: { icon: keyof typeof Ionicons.glyphMap; title: string; detail?: string; onPress?: () => void }) {
   return (
     <Pressable disabled={!onPress} onPress={onPress} style={{ flexDirection: 'row', gap: 14, paddingVertical: 12, borderBottomWidth: 1, borderColor: C.line }}>
-      <Ionicons name={icon} size={22} color={C.green} />
+      <Ionicons name={icon} size={22} color={C.primary} />
       <View style={{ flex: 1 }}>
         <Text style={{ fontWeight: '700', fontSize: 16, color: C.ink }}>{title}</Text>
-        {!!detail && <Text style={{ color: onPress ? C.green : C.mute }}>{detail}</Text>}
+        {!!detail && <Text style={{ color: onPress ? C.primary : C.mute }}>{detail}</Text>}
       </View>
     </Pressable>
   );
@@ -36,7 +37,7 @@ export default function EventDetails() {
           {events && !event && <Note>This event could not be found.</Note>}
           {event && when && (
             <>
-              <Text style={{ fontSize: 30, fontWeight: '800', color: C.ink }}>{event.title}</Text>
+              <Text style={{ fontFamily: SERIF, fontSize: 30, color: C.ink }}>{event.title}</Text>
               <Fact icon="time-outline" title={longDate(when)} detail={`${clock(when)}${event.yearly ? ', repeats every year' : ''}`} />
               {!!event.location && (
                 <Fact

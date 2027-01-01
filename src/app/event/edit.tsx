@@ -2,7 +2,8 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import { Image } from 'expo-image';
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Platform, Pressable, ScrollView, Switch, Text, View } from 'react-native';
+import { Platform, Pressable, ScrollView, Switch, View } from 'react-native';
+import { Text } from '../../ui/Text';
 import { store } from '../../data';
 import type { LocalImage } from '../../data/types';
 import { clock, longDate } from '../../lib/dates';
@@ -71,9 +72,9 @@ export default function EditEvent() {
           accessibilityRole="button"
           accessibilityLabel={shown ? 'Change the picture' : 'Add a picture'}
           onPress={() => pickImages(false).then((p) => p[0] && setPicked(p[0])).catch((e) => setError(e.message))}
-          style={{ height: 150, borderRadius: 18, overflow: 'hidden', borderWidth: 2, borderStyle: 'dashed', borderColor: C.green, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center', marginBottom: 14 }}
+          style={{ height: 150, borderRadius: 18, overflow: 'hidden', borderWidth: 2, borderStyle: 'dashed', borderColor: C.primary, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center', marginBottom: 14 }}
         >
-          {shown ? <Image source={shown} style={{ width: '100%', height: '100%' }} contentFit="cover" /> : <Text style={{ color: C.green, fontWeight: '700' }}>Add a picture</Text>}
+          {shown ? <Image source={shown} style={{ width: '100%', height: '100%' }} contentFit="cover" /> : <Text style={{ color: C.primary, fontWeight: '700' }}>Add a picture</Text>}
         </Pressable>
         <Field label="Event name" maxLength={120} {...field('title')} />
         <View style={{ gap: 8, marginBottom: 12 }}>
@@ -96,7 +97,7 @@ export default function EditEvent() {
         )}
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginVertical: 8 }}>
           <Text style={{ fontWeight: '600', color: C.ink }}>Repeats every year</Text>
-          <Switch accessibilityLabel="Repeats every year" value={yearly} onValueChange={setYearly} trackColor={{ true: C.green }} />
+          <Switch accessibilityLabel="Repeats every year" value={yearly} onValueChange={setYearly} trackColor={{ true: C.primary }} thumbColor="#fff" />
         </View>
         <Field label="Where" maxLength={200} {...field('location')} />
         <Field label="Host" maxLength={120} {...field('host')} />

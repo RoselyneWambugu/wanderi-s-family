@@ -11,7 +11,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#12551B",
+          "backgroundColor": "#39201E",
           "image": "./assets/adaptive-icon.png",
           "imageWidth": 200
         }
@@ -36,7 +36,7 @@
     ],
     "userInterfaceStyle": "light",
     "icon": "./assets/icon.png",
-    "backgroundColor": "#F9F9F5",
+    "backgroundColor": "#FCFAF8",
     "ios": {
       "bundleIdentifier": "ke.wanderi.family",
       "supportsTablet": false
@@ -45,7 +45,7 @@
       "package": "ke.wanderi.family",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#12551B"
+        "backgroundColor": "#39201E"
       }
     },
     "web": {

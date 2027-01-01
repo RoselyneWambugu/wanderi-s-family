@@ -1,11 +1,12 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '../../ui/Text';
 import { store } from '../../data';
 import type { FamilyEvent } from '../../data/types';
 import { clock, countdown, inYear, longDate, MONTHS, monthCells, upcoming } from '../../lib/dates';
-import { C } from '../../theme';
+import { C, SERIF } from '../../theme';
 import { Border, Header, Note, PhoneOnlyNote, Round, Screen, useData } from '../../ui';
 
 const open = (event: FamilyEvent) => router.push({ pathname: '/event/[id]', params: { id: event.id } });
@@ -50,7 +51,7 @@ export default function Calendar() {
                       disabled={!found.length}
                       accessibilityLabel={found.length ? `${day}, ${found.map((e) => e.title).join(', ')}` : String(day)}
                       onPress={() => open(found[0])}
-                      style={[s.day, found.length > 0 && { backgroundColor: C.lime }, isToday(day) && s.today]}
+                      style={[s.day, found.length > 0 && { backgroundColor: C.gold }, isToday(day) && s.today]}
                     >
                       <Text style={{ color: C.ink, fontWeight: found.length ? '800' : '400' }}>{day}</Text>
                     </Pressable>
@@ -66,7 +67,7 @@ export default function Calendar() {
             {next.event.image && <Image source={next.event.image} style={{ height: 140 }} contentFit="cover" />}
             <Border />
             <View style={{ padding: 14 }}>
-              <Text style={{ color: C.olive, fontWeight: '700' }}>{countdown(next.when, now)}</Text>
+              <Text style={{ color: C.primary, fontWeight: '700' }}>{countdown(next.when, now)}</Text>
               <Text style={s.heading}>{next.event.title}</Text>
               <Text style={s.mute}>{longDate(next.when)}, {clock(next.when)}</Text>
               {!!next.event.location && <Text style={s.mute}>{next.event.location}</Text>}
@@ -98,14 +99,14 @@ export default function Calendar() {
 const s = StyleSheet.create({
   month: { backgroundColor: C.card, borderRadius: 20, padding: 10 },
   monthBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  heading: { fontSize: 19, fontWeight: '800', color: C.ink },
+  heading: { fontFamily: SERIF, fontSize: 20, color: C.ink },
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
   weekday: { width: '14.28%', textAlign: 'center', fontSize: 12, color: C.mute, marginVertical: 6 },
   cell: { width: '14.28%', alignItems: 'center', height: 38, justifyContent: 'center' },
   day: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
-  today: { borderWidth: 2, borderColor: C.green },
-  next: { marginTop: 14, borderRadius: 20, overflow: 'hidden', backgroundColor: C.card, boxShadow: '0 6px 18px rgba(27,77,20,0.14)' },
+  today: { borderWidth: 2, borderColor: C.primary },
+  next: { marginTop: 14, borderRadius: 20, overflow: 'hidden', backgroundColor: C.card, boxShadow: '0 6px 18px rgba(57,32,30,0.14)' },
   mute: { color: C.mute, fontSize: 14, marginTop: 2 },
   row: { flexDirection: 'row', gap: 14, alignItems: 'center', paddingVertical: 12, borderBottomWidth: 1, borderColor: C.line },
-  tile: { width: 52, height: 56, borderRadius: 14, backgroundColor: C.green, alignItems: 'center', justifyContent: 'center' },
+  tile: { width: 52, height: 56, borderRadius: 14, backgroundColor: C.primary, alignItems: 'center', justifyContent: 'center' },
 });

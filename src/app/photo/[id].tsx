@@ -1,7 +1,8 @@
 import { Image } from 'expo-image';
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Platform, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
+import { Alert, Platform, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
+import { Text } from '../../ui/Text';
 import { store } from '../../data';
 import type { Tag } from '../../data/types';
 import { download } from '../../lib/download';
@@ -80,12 +81,12 @@ export default function PhotoView() {
                 </Pressable>
               ))}
               {spot && (
-                <View pointerEvents="none" style={{ position: 'absolute', left: spot.x * w - 22, top: spot.y * h - 22, width: 44, height: 44, borderRadius: 22, borderWidth: 3, borderColor: C.lime }} />
+                <View pointerEvents="none" style={{ position: 'absolute', left: spot.x * w - 22, top: spot.y * h - 22, width: 44, height: 44, borderRadius: 22, borderWidth: 3, borderColor: C.gold }} />
               )}
             </View>
           )}
           {photo.data === null && <Text style={{ color: '#fff', padding: 20 }}>This photo could not be found.</Text>}
-          <Text accessibilityLiveRegion="polite" style={{ color: '#d5e3cf', padding: 20 }}>
+          <Text accessibilityLiveRegion="polite" style={{ color: C.cream, padding: 20 }}>
             {message || photo.error || tags.error || 'Tap a face to add a name. Hold a name to remove it.'}
           </Text>
           {spot && (

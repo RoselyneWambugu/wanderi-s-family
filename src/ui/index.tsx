@@ -1,10 +1,11 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useFocusEffect } from 'expo-router';
 import { type ReactNode, useCallback, useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Pressable, StyleSheet, Text, TextInput, type TextInputProps, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Pressable, StyleSheet, type TextInputProps, View } from 'react-native';
+import { Text, TextInput } from './Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { store } from '../data';
-import { C, GRADIENT } from '../theme';
+import { C, SERIF } from '../theme';
 
 /** Loads again every time the screen comes into view. */
 export function useData<T>(load: () => Promise<T>, deps: unknown[] = []) {
@@ -62,7 +63,7 @@ export const goBack = () => (router.canGoBack() ? router.back() : router.replace
 
 export function Round({ icon, label, onPress, filled }: { icon: keyof typeof Ionicons.glyphMap; label: string; onPress: () => void; filled?: boolean }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={[s.round, filled && { backgroundColor: C.green }]}>
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={[s.round, filled && { backgroundColor: C.primary }]}>
       <Ionicons name={icon} size={22} color={filled ? '#fff' : C.ink} />
     </Pressable>
   );
@@ -106,14 +107,14 @@ export const PhoneOnlyNote = () =>
   store.shared ? null : <Note>Saved on this phone only. The family cannot see it until the shared database is connected.</Note>;
 
 const s = StyleSheet.create({
-  border: { height: 16, backgroundColor: C.green, flexDirection: 'row', alignItems: 'center', overflow: 'hidden', gap: 12, paddingLeft: 6 },
-  diamond: { width: 7, height: 7, backgroundColor: C.lime, transform: [{ rotate: '45deg' }] },
+  border: { height: 16, backgroundColor: C.primary, flexDirection: 'row', alignItems: 'center', overflow: 'hidden', gap: 12, paddingLeft: 6 },
+  diamond: { width: 7, height: 7, backgroundColor: C.gold, transform: [{ rotate: '45deg' }] },
   header: { paddingHorizontal: 20, paddingTop: 14, paddingBottom: 12, gap: 8 },
-  title: { fontSize: 30, fontWeight: '800', color: C.ink, letterSpacing: -0.5 },
+  title: { fontFamily: SERIF, fontSize: 30, color: C.ink },
   subtitle: { fontSize: 15, color: C.mute, marginTop: 2 },
   round: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center' },
   button: { minHeight: 50, borderRadius: 14, paddingHorizontal: 18, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center' },
-  solid: { backgroundColor: GRADIENT[1], experimental_backgroundImage: `linear-gradient(90deg, ${GRADIENT[0]}, ${GRADIENT[1]})` },
+  solid: { backgroundColor: C.primary },
   quiet: { backgroundColor: C.card, borderWidth: 2, borderColor: C.line },
   input: { minHeight: 50, borderWidth: 1, borderColor: C.line, borderRadius: 14, backgroundColor: C.card, paddingHorizontal: 14, fontSize: 16, color: C.ink },
   note: { color: C.mute, fontSize: 14, lineHeight: 20, paddingVertical: 8 },
