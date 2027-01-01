@@ -43,10 +43,7 @@ export default function EditContact() {
       <Header back title={id ? 'Edit details' : 'New family member'} />
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 40 }}>
         <Field label="Name" maxLength={120} {...field('name')} />
-        <Field label="Relation" placeholder="Aunt, cousin" {...field('relation')} />
         <Field label="Phone" keyboardType="phone-pad" {...field('phone')} />
-        <Field label="Email" keyboardType="email-address" autoCapitalize="none" {...field('email')} />
-        <Field label="Town" {...field('town')} />
         <Note bad>{error}</Note>
         {ready && <Button label="Save" onPress={save} busy={busy} />}
       </ScrollView>

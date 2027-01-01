@@ -23,11 +23,10 @@ export default function Family() {
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={{ fontWeight: '700', fontSize: 16, color: C.ink }}>{c.name}</Text>
-                <Text style={{ color: C.mute }}>{[c.relation, c.town].filter(Boolean).join(', ')}</Text>
+                <Text style={{ color: C.mute }}>{c.phone}</Text>
               </View>
             </Pressable>
             {!!c.phone && <Round icon="call-outline" label={`Call ${c.name}`} onPress={() => Linking.openURL(`tel:${c.phone.replace(/\s/g, '')}`)} />}
-            {!!c.email && <Round icon="mail-outline" label={`Email ${c.name}`} onPress={() => Linking.openURL(`mailto:${c.email}`)} />}
           </View>
         ))}
         <View style={{ marginTop: 16 }}>
