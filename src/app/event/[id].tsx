@@ -4,7 +4,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { Linking, Pressable, ScrollView, View } from 'react-native';
 import { Text } from '../../ui/Text';
 import { store } from '../../data';
-import { clock, longDate, nextDate } from '../../lib/dates';
+import { clock, daysUntil, longDate, nextDate } from '../../lib/dates';
 import { C, SERIF } from '../../theme';
 import { Border, Button, goBack, Note, Round, Screen, useData } from '../../ui';
 
@@ -25,6 +25,7 @@ export default function EventDetails() {
   const { data: events, error } = useData(() => store.listEvents());
   const event = events?.find((e) => e.id === id);
   const when = event && (nextDate(event, new Date()) ?? new Date(event.startsAt));
+  const days = when ? daysUntil(when, new Date()) : -1;
 
   return (
     <Screen border={false}>
@@ -38,6 +39,12 @@ export default function EventDetails() {
           {event && when && (
             <>
               <Text style={{ fontFamily: SERIF, fontSize: 30, color: C.ink }}>{event.title}</Text>
+              {days >= 0 && (
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: C.primary, borderRadius: 18, padding: 16, marginVertical: 8 }}>
+                  <Text style={{ fontFamily: SERIF, fontSize: days > 1 ? 44 : 30, color: C.gold }}>{days === 0 ? 'Today' : days === 1 ? 'Tomorrow' : days}</Text>
+                  {days > 1 && <Text style={{ color: '#fff', fontWeight: '700', fontSize: 16 }}>days to go</Text>}
+                </View>
+              )}
               <Fact icon="time-outline" title={longDate(when)} detail={`${clock(when)}${event.yearly ? ', repeats every year' : ''}`} />
               {!!event.location && (
                 <Fact

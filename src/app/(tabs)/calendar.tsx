@@ -87,6 +87,7 @@ export default function Calendar() {
             <View style={{ flex: 1 }}>
               <Text style={{ fontWeight: '700', fontSize: 16, color: C.ink }}>{event.title}</Text>
               <Text style={s.mute}>{event.location}</Text>
+              <Text style={{ color: C.primary, fontWeight: '700', marginTop: 2 }}>{countdown(when, now)}</Text>
             </View>
           </Pressable>
         ))}

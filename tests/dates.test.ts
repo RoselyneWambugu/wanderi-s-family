@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { FamilyEvent } from '../src/data/types';
-import { countdown, monthCells, nextDate, upcoming } from '../src/lib/dates';
+import { daysUntil, countdown, monthCells, nextDate, upcoming } from '../src/lib/dates';
 import { MOST, planReminders } from '../src/lib/reminderPlan';
 
 const event = (startsAt: Date, yearly = true, id = 'a'): FamilyEvent => ({
@@ -40,5 +40,12 @@ describe('reminders', () => {
     const plan = planReminders(many, now);
     expect(plan).toHaveLength(MOST);
     expect(plan[0].at <= plan[MOST - 1].at).toBe(true);
+  });
+});
+
+describe('days to go', () => {
+  it('counts calendar days, whatever the time of day', () => {
+    expect(daysUntil(new Date(2027, 0, 11, 8), new Date(2027, 0, 1, 23))).toBe(10);
+    expect(daysUntil(new Date(2027, 0, 1, 23), new Date(2027, 0, 1, 1))).toBe(0);
   });
 });

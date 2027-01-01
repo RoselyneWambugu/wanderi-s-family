@@ -36,8 +36,10 @@ export function upcoming(events: FamilyEvent[], now: Date) {
     .sort((a, b) => a.when.getTime() - b.when.getTime());
 }
 
+export const daysUntil = (when: Date, now: Date) => Math.round((startOfDay(when).getTime() - startOfDay(now).getTime()) / 86400000);
+
 export function countdown(when: Date, now: Date): string {
-  const days = Math.round((startOfDay(when).getTime() - startOfDay(now).getTime()) / 86400000);
+  const days = daysUntil(when, now);
   if (days === 0) return 'Today';
   if (days === 1) return 'Tomorrow';
   return `In ${days} days`;
