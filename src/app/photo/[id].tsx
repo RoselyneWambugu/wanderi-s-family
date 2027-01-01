@@ -85,6 +85,11 @@ export default function PhotoView() {
               )}
             </View>
           )}
+          {p && (
+            <View style={{ paddingHorizontal: 20, paddingTop: 14 }}>
+              <Button quiet icon="download-outline" label="Download this photo" onPress={() => act(() => download([p.uri], 'Wanderi photo'))} />
+            </View>
+          )}
           {photo.data === null && <Text style={{ color: '#fff', padding: 20 }}>This photo could not be found.</Text>}
           <Text accessibilityLiveRegion="polite" style={{ color: C.cream, padding: 20 }}>
             {message || photo.error || tags.error || 'Tap a face to add a name. Hold a name to remove it.'}
