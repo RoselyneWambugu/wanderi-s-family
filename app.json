@@ -24,12 +24,12 @@
           "android": {
             "datePicker": {
               "colorAccent": {
-                "light": "#8F3E43",
-                "dark": "#8F3E43"
+                "light": "#465F49",
+                "dark": "#465F49"
               },
               "colorControlActivated": {
-                "light": "#8F3E43",
-                "dark": "#8F3E43"
+                "light": "#465F49",
+                "dark": "#465F49"
               },
               "textColorPrimary": {
                 "light": "#39201E",
@@ -50,16 +50,16 @@
                 "dark": "#FCFAF8"
               },
               "headerBackground": {
-                "light": "#8F3E43",
-                "dark": "#8F3E43"
+                "light": "#465F49",
+                "dark": "#465F49"
               },
               "numbersBackgroundColor": {
                 "light": "#FBE6D4",
                 "dark": "#FBE6D4"
               },
               "numbersSelectorColor": {
-                "light": "#8F3E43",
-                "dark": "#8F3E43"
+                "light": "#465F49",
+                "dark": "#465F49"
               },
               "numbersTextColor": {
                 "light": "#39201E",
