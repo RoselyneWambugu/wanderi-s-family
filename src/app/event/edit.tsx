@@ -1,4 +1,4 @@
-import DateTimePicker from '@react-native-community/datetimepicker';
+import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { Image } from 'expo-image';
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -49,6 +49,19 @@ export default function EditEvent() {
 
   const field = (key: keyof typeof text) => ({ value: text[key], onChangeText: (v: string) => setText((t) => ({ ...t, [key]: v })) });
 
+  // Android's picker is a pop-up: open it once per tap. Drawing it as part of the
+  // screen reopens it on every redraw, which makes it flash.
+  const choose = (mode: 'date' | 'time') => {
+    if (Platform.OS !== 'android') return setPicking(mode);
+    DateTimePickerAndroid.open({
+      value: when,
+      mode,
+      onChange: (event, value) => {
+        if (value && event.type === 'set') setWhen(value);
+      },
+    });
+  };
+
   const save = async () => {
     if (!text.title.trim()) return setError('Give the event a name.');
     setBusy(true);
@@ -78,21 +91,20 @@ export default function EditEvent() {
         </Pressable>
         <Field label="Event name" maxLength={120} {...field('title')} />
         <View style={{ gap: 8, marginBottom: 12 }}>
-          <Button quiet icon="calendar-outline" label={longDate(when)} onPress={() => setPicking('date')} />
-          <Button quiet icon="time-outline" label={clock(when)} onPress={() => setPicking('time')} />
+          <Button quiet icon="calendar-outline" label={longDate(when)} onPress={() => choose('date')} />
+          <Button quiet icon="time-outline" label={clock(when)} onPress={() => choose('time')} />
         </View>
-        {picking && Platform.OS !== 'web' && (
+        {picking && Platform.OS === 'ios' && (
           <View>
             <DateTimePicker
               value={when}
               mode={picking}
-              display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+              display="spinner"
               onChange={(event, value) => {
-                if (Platform.OS === 'android') setPicking(null);
                 if (value && event.type !== 'dismissed') setWhen(value);
               }}
             />
-            {Platform.OS === 'ios' && <Button quiet label="Done" onPress={() => setPicking(null)} />}
+            <Button quiet label="Done" onPress={() => setPicking(null)} />
           </View>
         )}
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginVertical: 8 }}>
