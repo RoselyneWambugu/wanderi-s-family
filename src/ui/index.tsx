@@ -59,7 +59,7 @@ export function Header({ title, subtitle, back, right }: { title: string; subtit
   );
 }
 
-export const goBack = () => (router.canGoBack() ? router.back() : router.replace('/calendar'));
+export const goBack = () => (router.canGoBack() ? router.back() : router.replace('/home'));
 
 export function Round({ icon, label, onPress, filled }: { icon: keyof typeof Ionicons.glyphMap; label: string; onPress: () => void; filled?: boolean }) {
   return (

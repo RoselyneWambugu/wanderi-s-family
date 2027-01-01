@@ -15,11 +15,11 @@ export default function Welcome() {
   const { bottom } = useSafeAreaInsets();
   useEffect(() => void AsyncStorage.getItem(SEEN).then((v) => setSeen(v === 'yes')), []);
   if (seen === undefined) return <View style={{ flex: 1, backgroundColor: C.dark }} />;
-  if (seen) return <Redirect href="/calendar" />;
+  if (seen) return <Redirect href="/home" />;
 
   const start = async () => {
     await AsyncStorage.setItem(SEEN, 'yes');
-    router.replace('/calendar');
+    router.replace('/home');
   };
   return (
     <View style={{ flex: 1, backgroundColor: C.dark, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>

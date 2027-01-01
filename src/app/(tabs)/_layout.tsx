@@ -10,6 +10,7 @@ const tab = (title: string, icon: keyof typeof Ionicons.glyphMap) => ({
 export default function TabsLayout() {
   return (
     <Tabs screenOptions={{ headerShown: false, tabBarActiveTintColor: C.primary, tabBarInactiveTintColor: C.mute, tabBarLabelStyle: { fontFamily: SANS['600'], lineHeight: 16 } }}>
+      <Tabs.Screen name="home" options={tab('Home', 'home-outline')} />
       <Tabs.Screen name="calendar" options={tab('Calendar', 'calendar-outline')} />
       <Tabs.Screen name="albums" options={tab('Albums', 'images-outline')} />
       <Tabs.Screen name="family" options={tab('Family', 'people-outline')} />
