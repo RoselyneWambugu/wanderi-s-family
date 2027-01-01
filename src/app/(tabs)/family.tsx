@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Linking, Pressable, ScrollView, View } from 'react-native';
+import { Linking, Platform, Pressable, ScrollView, View } from 'react-native';
 import { Text } from '../../ui/Text';
 import { store } from '../../data';
 import { C } from '../../theme';
@@ -32,6 +32,11 @@ export default function Family() {
         ))}
         <View style={{ marginTop: 16 }}>
           <Button label="Add a family member" onPress={() => edit()} />
+          {Platform.OS !== 'web' && (
+            <View style={{ marginTop: 10 }}>
+              <Button quiet icon="people-outline" label="Add from phone contacts" onPress={() => router.push('/contact/import')} />
+            </View>
+          )}
         </View>
         <PhoneOnlyNote />
       </ScrollView>

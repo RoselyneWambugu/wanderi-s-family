@@ -32,7 +32,13 @@
           "savePhotosPermission": "Wanderi Family uses your photos so you can add them to albums and save albums to your phone."
         }
       ],
-      "expo-notifications"
+      "expo-notifications",
+      [
+        "expo-contacts",
+        {
+          "contactsPermission": "Wanderi Family reads your contacts so you can choose family members to add."
+        }
+      ]
     ],
     "userInterfaceStyle": "light",
     "icon": "./assets/icon.png",
@@ -55,7 +61,8 @@
         "android.permission.READ_MEDIA_VIDEO",
         "android.permission.READ_MEDIA_VISUAL_USER_SELECTED",
         "android.permission.RECORD_AUDIO",
-        "android.permission.SYSTEM_ALERT_WINDOW"
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.WRITE_CONTACTS"
       ]
     },
     "web": {
