@@ -12,7 +12,6 @@ export default function TabsLayout() {
     <Tabs screenOptions={{ headerShown: false, tabBarActiveTintColor: C.primary, tabBarInactiveTintColor: C.mute, tabBarLabelStyle: { fontFamily: SANS['600'], lineHeight: 16 } }}>
       <Tabs.Screen name="calendar" options={tab('Calendar', 'calendar-outline')} />
       <Tabs.Screen name="albums" options={tab('Albums', 'images-outline')} />
-      <Tabs.Screen name="find" options={tab('Find', 'search-outline')} />
       <Tabs.Screen name="family" options={tab('Family', 'people-outline')} />
     </Tabs>
   );
