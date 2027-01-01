@@ -18,3 +18,11 @@ export function notListed(found: { name: string; phone: string }[], listed: { na
   }
   return out.sort((a, b) => a.name.localeCompare(b.name));
 }
+
+/** Why this person cannot be saved with this number, or '' if they can. */
+export function phoneProblem(phone: string, id: string | undefined, listed: { id: string; name: string; phone: string }[]): string {
+  const key = phoneKey(phone);
+  if (key.length < 7) return 'Enter their phone number.';
+  const taken = listed.find((p) => p.id !== id && phoneKey(p.phone) === key);
+  return taken ? `${taken.name} is already listed with this number.` : '';
+}

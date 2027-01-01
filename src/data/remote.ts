@@ -100,7 +100,10 @@ export function remoteStore(db: SupabaseClient, readBytes: (uri: string) => Prom
       return check(await db.from('contacts').select('id,name,relation,phone,email,town').order('name')) as Contact[];
     },
     async saveContact({ id, ...row }) {
-      check(id ? await db.from('contacts').update(row).eq('id', id) : await db.from('contacts').insert(row));
+      const result = id ? await db.from('contacts').update(row).eq('id', id) : await db.from('contacts').insert(row);
+      // The database refuses a number twice, even if two phones save it at the same moment.
+      if (result.error?.message.includes('contacts_phone_key')) throw new Error('Someone is already listed with this number.');
+      check(result);
     },
   };
 }

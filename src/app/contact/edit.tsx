@@ -2,6 +2,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ScrollView } from 'react-native';
 import { store } from '../../data';
+import { phoneProblem } from '../../lib/phone';
 import { Button, Field, goBack, Header, Note, Screen } from '../../ui';
 
 export default function EditContact() {
@@ -30,6 +31,11 @@ export default function EditContact() {
     if (!c.name.trim()) return setError('Enter a name.');
     setBusy(true);
     try {
+      const problem = phoneProblem(c.phone, id, await store.listContacts());
+      if (problem) {
+        setError(problem);
+        return setBusy(false);
+      }
       await store.saveContact({ ...c, id, name: c.name.trim() });
       goBack();
     } catch (e) {
