@@ -55,6 +55,12 @@ export function localStore(storage: KeyValue, keep: (image: LocalImage) => Promi
         db.albums.push({ id, title });
         return id;
       }),
+    async renameAlbum(id, title) {
+      await change((db) => {
+        const album = db.albums.find((a) => a.id === id);
+        if (album) album.title = title;
+      });
+    },
     listPhotos: async (albumId) => (await read()).photos.filter((p) => p.albumId === albumId),
     getPhoto: async (id) => (await read()).photos.find((p) => p.id === id) ?? null,
     async addPhoto(albumId, image) {

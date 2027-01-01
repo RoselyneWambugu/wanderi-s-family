@@ -23,6 +23,7 @@ export interface Store {
   saveEvent(event: EventInput, pickedImage?: LocalImage): Promise<void>;
   listAlbums(): Promise<Album[]>;
   createAlbum(title: string): Promise<string>;
+  renameAlbum(id: string, title: string): Promise<void>;
   listPhotos(albumId: string): Promise<Photo[]>;
   getPhoto(id: string): Promise<Photo | null>;
   addPhoto(albumId: string, image: LocalImage): Promise<void>;

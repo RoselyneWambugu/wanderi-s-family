@@ -57,6 +57,11 @@ export function remoteStore(db: SupabaseClient, readBytes: (uri: string) => Prom
     async createAlbum(title) {
       return (check(await db.from('albums').insert({ title }).select('id').single()) as any).id;
     },
+    async renameAlbum(id, title) {
+      // A refused update changes no rows without an error, so ask for the row back.
+      const row = check(await db.from('albums').update({ title }).eq('id', id).select('id').maybeSingle());
+      if (!row) throw new Error('The album could not be renamed.');
+    },
     async listPhotos(albumId) {
       return check(await db.from('photos').select('*').eq('album_id', albumId).order('created_at')).map(toPhoto);
     },

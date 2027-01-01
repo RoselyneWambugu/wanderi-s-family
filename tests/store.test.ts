@@ -23,6 +23,13 @@ describe('on-phone store', () => {
     await store.removeTag(tag.id);
     expect(await store.searchPhotos('wambui')).toEqual([]);
   });
+  it('renames only the chosen album', async () => {
+    const store = make();
+    const id = await store.createAlbum('Chrismas');
+    await store.createAlbum('Easter');
+    await store.renameAlbum(id, 'Christmas');
+    expect((await store.listAlbums()).map((a) => a.title)).toEqual(['Easter', 'Christmas']);
+  });
   it('updates an event instead of copying it', async () => {
     const store = make();
     const base = { title: 'Lunch', description: '', location: '', host: '', startsAt: '2027-01-01T10:00:00Z', yearly: true, image: null };
