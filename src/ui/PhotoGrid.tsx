@@ -2,6 +2,7 @@ import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { Pressable, View } from 'react-native';
 import type { Photo } from '../data/types';
+import { setGallery } from '../lib/gallery';
 import { C } from '../theme';
 
 export function PhotoGrid({ photos }: { photos: Photo[] }) {
@@ -12,7 +13,10 @@ export function PhotoGrid({ photos }: { photos: Photo[] }) {
           key={photo.id}
           accessibilityRole="button"
           accessibilityLabel={`Open photo ${i + 1}`}
-          onPress={() => router.push({ pathname: '/photo/[id]', params: { id: photo.id } })}
+          onPress={() => {
+            setGallery(photos);
+            router.push({ pathname: '/photo/[id]', params: { id: photo.id } });
+          }}
           style={{ width: '33.333%', aspectRatio: 1, padding: 1.5 }}
         >
           <Image source={photo.uri} style={{ flex: 1, backgroundColor: C.pale }} contentFit="cover" recyclingKey={photo.id} />

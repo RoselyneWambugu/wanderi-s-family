@@ -1,28 +1,46 @@
 import { Image } from 'expo-image';
 import { useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
-import { Alert, Platform, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { Alert, FlatList, Platform, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import { Text } from '../../ui/Text';
 import { store } from '../../data';
-import type { Tag } from '../../data/types';
+import type { Photo, Tag } from '../../data/types';
 import { download } from '../../lib/download';
+import { galleryFor } from '../../lib/gallery';
 import { C } from '../../theme';
 import { Button, Field, goBack, Note, Round, Screen, useData } from '../../ui';
 
 export default function PhotoView() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id: opened } = useLocalSearchParams<{ id: string }>();
   const { width, height } = useWindowDimensions();
-  const photo = useData(() => store.getPhoto(id), [id]);
+  const [gallery] = useState(() => galleryFor(opened));
+  const [index, setIndex] = useState(() => Math.max(gallery.findIndex((x) => x.id === opened), 0));
+  const id = gallery[index]?.id ?? opened;
+  const single = useData(async () => (gallery.length ? null : store.getPhoto(opened)), [opened]);
+  const photos: Photo[] = gallery.length ? gallery : single.data ? [single.data] : [];
+  const p = photos[gallery.length ? index : 0];
   const tags = useData(() => store.listTags(id), [id]);
   const names = useData(() => store.knownNames(), [id]);
   const [spot, setSpot] = useState<{ x: number; y: number } | null>(null);
   const [name, setName] = useState('');
   const [message, setMessage] = useState('');
+  const pages = useRef<FlatList<Photo>>(null);
+  const pageHeight = height * 0.6;
+  const shownTags = (tags.data ?? []).filter((t) => t.photoId === id);
 
-  const p = photo.data;
-  const ratio = p && p.width && p.height ? p.width / p.height : 1;
-  const w = Math.min(width, height * 0.6 * ratio);
-  const h = w / ratio;
+  const show = (next: number) => {
+    if (next === index || next < 0 || next >= photos.length) return;
+    setIndex(next);
+    setSpot(null);
+    setName('');
+    setMessage('');
+  };
+  const step = (by: number) => {
+    const next = index + by;
+    if (next < 0 || next >= photos.length) return;
+    pages.current?.scrollToIndex({ index: next });
+    show(next);
+  };
 
   const act = async (work: () => Promise<string | void>) => {
     try {
@@ -45,8 +63,46 @@ export default function PhotoView() {
     Alert.alert(`Remove the name ${t.name}?`, undefined, [{ text: 'Keep', style: 'cancel' }, { text: 'Remove', style: 'destructive', onPress: remove }]);
   };
   const suggestions = (names.data ?? [])
-    .filter((n) => n.toLowerCase().includes(name.trim().toLowerCase()) && !tags.data?.some((t) => t.name === n))
+    .filter((n) => n.toLowerCase().includes(name.trim().toLowerCase()) && !shownTags.some((t) => t.name === n))
     .slice(0, 8);
+
+  const page = ({ item, index: at }: { item: Photo; index: number }) => {
+    const ratio = item.width && item.height ? item.width / item.height : 1;
+    const w = Math.min(width, pageHeight * ratio);
+    const h = w / ratio;
+    const current = at === (gallery.length ? index : 0);
+    return (
+      <View style={{ width, height: pageHeight, alignItems: 'center', justifyContent: 'center' }}>
+        <View style={{ width: w, height: h }}>
+          <Image source={item.uri} style={{ width: w, height: h }} contentFit="cover" />
+          <Pressable
+            accessibilityLabel={current ? 'Tap a person to tag them' : undefined}
+            onPress={({ nativeEvent: e }: any) => {
+              const x = (e.locationX ?? e.offsetX) / w;
+              const y = (e.locationY ?? e.offsetY) / h;
+              setSpot({ x: Math.min(Math.max(x, 0), 1), y: Math.min(Math.max(y, 0), 1) });
+            }}
+            style={{ position: 'absolute', inset: 0 }}
+          />
+          {current && shownTags.map((t) => (
+            <Pressable
+              key={t.id}
+              accessibilityLabel={`${t.name}. Hold to remove`}
+              onLongPress={() => untag(t)}
+              style={{ position: 'absolute', left: t.x * w - 60, top: t.y * h + 8, width: 120, alignItems: 'center' }}
+            >
+              <Text numberOfLines={1} style={{ backgroundColor: '#fff', color: C.ink, fontWeight: '700', fontSize: 13, paddingHorizontal: 12, paddingVertical: 5, borderRadius: 99, overflow: 'hidden' }}>
+                {t.name}
+              </Text>
+            </Pressable>
+          ))}
+          {current && spot && (
+            <View pointerEvents="none" style={{ position: 'absolute', left: spot.x * w - 22, top: spot.y * h - 22, width: 44, height: 44, borderRadius: 22, borderWidth: 3, borderColor: C.gold }} />
+          )}
+        </View>
+      </View>
+    );
+  };
 
   return (
     <Screen border={false}>
@@ -56,33 +112,32 @@ export default function PhotoView() {
           <Round icon="download-outline" label="Download photo" onPress={() => p && act(() => download([p.uri], 'Wanderi photo'))} />
         </View>
         <ScrollView keyboardShouldPersistTaps="handled">
-          {p && (
-            <View style={{ width: w, height: h, alignSelf: 'center' }}>
-              <Image source={p.uri} style={{ width: w, height: h }} contentFit="cover" />
-              <Pressable
-                accessibilityLabel="Tap a person to tag them"
-                onPress={({ nativeEvent: e }: any) => {
-                  const x = (e.locationX ?? e.offsetX) / w;
-                  const y = (e.locationY ?? e.offsetY) / h;
-                  setSpot({ x: Math.min(Math.max(x, 0), 1), y: Math.min(Math.max(y, 0), 1) });
-                }}
-                style={{ position: 'absolute', inset: 0 }}
-              />
-              {tags.data?.map((t) => (
-                <Pressable
-                  key={t.id}
-                  accessibilityLabel={`${t.name}. Hold to remove`}
-                  onLongPress={() => untag(t)}
-                  style={{ position: 'absolute', left: t.x * w - 60, top: t.y * h + 8, width: 120, alignItems: 'center' }}
-                >
-                  <Text numberOfLines={1} style={{ backgroundColor: '#fff', color: C.ink, fontWeight: '700', fontSize: 13, paddingHorizontal: 12, paddingVertical: 5, borderRadius: 99, overflow: 'hidden' }}>
-                    {t.name}
-                  </Text>
-                </Pressable>
-              ))}
-              {spot && (
-                <View pointerEvents="none" style={{ position: 'absolute', left: spot.x * w - 22, top: spot.y * h - 22, width: 44, height: 44, borderRadius: 22, borderWidth: 3, borderColor: C.gold }} />
-              )}
+          {photos.length > 0 && (
+            <FlatList
+              ref={pages}
+              data={photos}
+              extraData={[index, spot, tags.data]}
+              keyExtractor={(item) => item.id}
+              renderItem={page}
+              horizontal
+              pagingEnabled
+              showsHorizontalScrollIndicator={false}
+              initialScrollIndex={gallery.length ? index : 0}
+              getItemLayout={(_, i) => ({ length: width, offset: width * i, index: i })}
+              onScroll={(e) => {
+                const x = e.nativeEvent.contentOffset.x / width;
+                if (Math.abs(x - Math.round(x)) < 0.01) show(Math.round(x));
+              }}
+              scrollEventThrottle={16}
+              initialNumToRender={1}
+              windowSize={3}
+            />
+          )}
+          {photos.length > 1 && (
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20, paddingTop: 12 }}>
+              <Round icon="arrow-back" label="Previous photo" onPress={() => step(-1)} />
+              <Text style={{ color: C.cream }}>{index + 1} of {photos.length}</Text>
+              <Round icon="arrow-forward" label="Next photo" onPress={() => step(1)} />
             </View>
           )}
           {p && (
@@ -90,9 +145,9 @@ export default function PhotoView() {
               <Button quiet icon="download-outline" label="Download this photo" onPress={() => act(() => download([p.uri], 'Wanderi photo'))} />
             </View>
           )}
-          {photo.data === null && <Text style={{ color: '#fff', padding: 20 }}>This photo could not be found.</Text>}
+          {!gallery.length && single.data === null && <Text style={{ color: '#fff', padding: 20 }}>This photo could not be found.</Text>}
           <Text accessibilityLiveRegion="polite" style={{ color: C.cream, padding: 20 }}>
-            {message || photo.error || tags.error || 'Tap a face to add a name. Hold a name to remove it.'}
+            {message || single.error || tags.error || 'Tap a face to add a name. Hold a name to remove it. Swipe to see more.'}
           </Text>
           {spot && (
             <View style={{ backgroundColor: C.bg, borderRadius: 24, padding: 18, marginHorizontal: 8, marginBottom: 24 }}>
