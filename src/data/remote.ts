@@ -4,7 +4,7 @@ import type { Contact, FamilyEvent, LocalImage, Photo, Store, Tag } from './type
 const BUCKET = 'media';
 
 const plain = (message: string) =>
-  /network request failed|failed to fetch|timed? ?out/i.test(message) ? 'No internet connection. Check your data or Wi-Fi and try again.' : message;
+  /network request failed|failed to fetch|fetch failed|unknownhost|unable to resolve host|timed? ?out/i.test(message) ? 'No internet connection. Check your data or Wi-Fi and try again.' : message;
 
 /** Shares everything between phones through Supabase. */
 export function remoteStore(db: SupabaseClient, readBytes: (uri: string) => Promise<ArrayBuffer>): Store {
