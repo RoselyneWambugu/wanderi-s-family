@@ -14,6 +14,7 @@ export default function Family() {
       <Header title="The Wanderi clan" subtitle="Tap a name to edit" />
       <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 24 }}>
         <Note bad>{error}</Note>
+        {!contacts && !error && <Note>Loading the family list</Note>}
         {contacts?.length === 0 && <Note>No one is listed yet.</Note>}
         {contacts?.map((c) => (
           <View key={c.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, borderBottomWidth: 1, borderColor: C.line }}>

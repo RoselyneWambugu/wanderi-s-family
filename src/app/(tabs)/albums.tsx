@@ -86,7 +86,8 @@ export default function Albums() {
               </View>
             )}
             <Note bad>{problem || error}</Note>
-            {albums?.length === 0 && <Note>No albums yet.</Note>}
+            {!albums && !error && <Note>Loading albums</Note>}
+          {albums?.length === 0 && <Note>No albums yet.</Note>}
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' }}>
               {albums?.map((album) => (
                 <Pressable key={album.id} accessibilityRole="button" onPress={() => openAlbum(album.id, album.title)} style={{ width: '48%', marginBottom: 18 }}>

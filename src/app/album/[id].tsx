@@ -88,7 +88,7 @@ export default function Album() {
         </View>
       </View>
       <View style={{ paddingHorizontal: 20 }}>
-        <Note bad={message.bad || !!error}>{message.text || error}</Note>
+        <Note bad={message.bad || !!error}>{message.text || error || (!photos && 'Loading photos')}</Note>
       </View>
       {photos && <PhotoGrid photos={photos} />}
     </Screen>

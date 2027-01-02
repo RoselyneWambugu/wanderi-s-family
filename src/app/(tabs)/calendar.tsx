@@ -13,7 +13,8 @@ import { Border, Button, Header, Note, PhoneOnlyNote, Round, Screen, useData } f
 const open = (event: FamilyEvent) => router.push({ pathname: '/event/[id]', params: { id: event.id } });
 
 export default function Calendar() {
-  const { data: events = [], error } = useData(() => store.listEvents());
+  const { data, error } = useData(() => store.listEvents());
+  const events = data ?? [];
   const now = new Date();
   const [shown, setShown] = useState({ year: now.getFullYear(), month: now.getMonth() });
   const [dayEvents, setDayEvents] = useState<{ day: number; list: FamilyEvent[] }>(); // a day with several
@@ -90,6 +91,8 @@ export default function Calendar() {
               {!!next.event.location && <Text style={s.mute}>{next.event.location}</Text>}
             </View>
           </Pressable>
+        ) : !data && !error ? (
+          <Note>Loading events</Note>
         ) : (
           <View style={s.empty}>
             <Ionicons name="calendar-outline" size={32} color={C.primary} />
