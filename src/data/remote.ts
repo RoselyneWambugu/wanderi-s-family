@@ -3,10 +3,13 @@ import type { Contact, FamilyEvent, LocalImage, Photo, Store, Tag } from './type
 
 const BUCKET = 'media';
 
+const plain = (message: string) =>
+  /network request failed|failed to fetch|timed? ?out/i.test(message) ? 'No internet connection. Check your data or Wi-Fi and try again.' : message;
+
 /** Shares everything between phones through Supabase. */
 export function remoteStore(db: SupabaseClient, readBytes: (uri: string) => Promise<ArrayBuffer>): Store {
   const check = <T>(result: { data: T; error: { message: string } | null }): NonNullable<T> => {
-    if (result.error) throw new Error(result.error.message);
+    if (result.error) throw new Error(plain(result.error.message));
     return result.data as NonNullable<T>;
   };
   // The database hands out at most 1000 rows at a time, so ask until there are no more.
