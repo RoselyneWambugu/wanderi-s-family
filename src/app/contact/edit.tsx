@@ -1,9 +1,10 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ScrollView } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { store } from '../../data';
 import { phoneProblem } from '../../lib/phone';
 import { Button, Field, goBack, Header, Note, Screen } from '../../ui';
+import { confirmDelete } from '../../ui/confirm';
 
 export default function EditContact() {
   const { id } = useLocalSearchParams<{ id?: string }>();
@@ -44,6 +45,15 @@ export default function EditContact() {
     }
   };
 
+  const remove = async () => {
+    try {
+      await store.removeContact(id!);
+      goBack();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
+  };
+
   return (
     <Screen>
       <Header back title={id ? 'Edit details' : 'New family member'} />
@@ -52,6 +62,11 @@ export default function EditContact() {
         <Field label="Phone" keyboardType="phone-pad" {...field('phone')} />
         <Note bad>{error}</Note>
         {ready && <Button label="Save" onPress={save} busy={busy} />}
+        {ready && !!id && (
+          <View style={{ marginTop: 10 }}>
+            <Button quiet icon="trash-outline" label="Delete this person" onPress={() => confirmDelete(`Delete ${c.name}?`, 'They will be removed from the family list for everyone.', remove)} />
+          </View>
+        )}
       </ScrollView>
     </Screen>
   );

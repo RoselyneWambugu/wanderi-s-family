@@ -21,6 +21,9 @@ export interface Store {
   listEvents(): Promise<FamilyEvent[]>;
   /** `image` may be a file just picked on this phone; the store keeps its own copy. */
   saveEvent(event: EventInput, pickedImage?: LocalImage): Promise<void>;
+  removeEvent(id: string): Promise<void>;
+  removePhoto(id: string): Promise<void>;
+  removeContact(id: string): Promise<void>;
   listAlbums(): Promise<Album[]>;
   createAlbum(title: string): Promise<string>;
   renameAlbum(id: string, title: string): Promise<void>;

@@ -31,10 +31,19 @@ export function remoteStore(db: SupabaseClient, readBytes: (uri: string) => Prom
   // The stored value is the bucket path; screens get the full address.
   const pathOf = (address: string | null) => (address ? decodeURIComponent(address.split(`/${BUCKET}/`)[1] ?? '') || null : null);
 
+  // Hidden rather than erased, so a mistake can be undone in the database.
+  const hide = async (table: 'events' | 'photos' | 'contacts', id: string) => {
+    const row = check(await db.from(table).update({ deleted_at: new Date().toISOString() }).eq('id', id).select('id').maybeSingle());
+    if (!row) throw new Error('This could not be deleted.');
+  };
+
   return {
     shared: true,
+    removeEvent: (id) => hide('events', id),
+    removePhoto: (id) => hide('photos', id),
+    removeContact: (id) => hide('contacts', id),
     async listEvents() {
-      return check(await db.from('events').select('*')).map(
+      return check(await db.from('events').select('*').is('deleted_at', null)).map(
         (r: any): FamilyEvent => ({
           id: r.id,
           title: r.title,
@@ -60,10 +69,11 @@ export function remoteStore(db: SupabaseClient, readBytes: (uri: string) => Prom
       check(e.id ? await db.from('events').update(row).eq('id', e.id) : await db.from('events').insert(row));
     },
     async listAlbums() {
-      const rows = check(await db.from('albums').select('id,title,photos(path,created_at)').order('created_at', { ascending: false }));
+      const rows = check(await db.from('albums').select('id,title,photos(path,created_at,deleted_at)').order('created_at', { ascending: false }));
       return rows.map((r: any) => {
-        const first = [...r.photos].sort((a: any, b: any) => a.created_at.localeCompare(b.created_at))[0];
-        return { id: r.id, title: r.title, count: r.photos.length, cover: first ? url(first.path) : null };
+        const kept = r.photos.filter((p: any) => !p.deleted_at);
+        const first = [...kept].sort((a: any, b: any) => a.created_at.localeCompare(b.created_at))[0];
+        return { id: r.id, title: r.title, count: kept.length, cover: first ? url(first.path) : null };
       });
     },
     async createAlbum(title) {
@@ -75,10 +85,10 @@ export function remoteStore(db: SupabaseClient, readBytes: (uri: string) => Prom
       if (!row) throw new Error('The album could not be renamed.');
     },
     async listPhotos(albumId) {
-      return (await all((a, b) => db.from('photos').select('*').eq('album_id', albumId).order('created_at').order('id').range(a, b))).map(toPhoto);
+      return (await all((a, b) => db.from('photos').select('*').eq('album_id', albumId).is('deleted_at', null).order('created_at').order('id').range(a, b))).map(toPhoto);
     },
     async getPhoto(id) {
-      const row = check(await db.from('photos').select('*').eq('id', id).maybeSingle());
+      const row = check(await db.from('photos').select('*').eq('id', id).is('deleted_at', null).maybeSingle());
       return row ? toPhoto(row) : null;
     },
     async addPhoto(albumId, image) {
@@ -100,16 +110,16 @@ export function remoteStore(db: SupabaseClient, readBytes: (uri: string) => Prom
       const wanted = name.trim().replace(/[\\%_]/g, '\\$&');
       if (!wanted) return [];
       const rows = await all((a, b) => db.from('tags').select('photos(*)').ilike('name', `%${wanted}%`).order('id').range(a, b));
-      const unique = new Map(rows.map((r: any) => [r.photos.id, toPhoto(r.photos)]));
+      const unique = new Map(rows.filter((r: any) => !r.photos.deleted_at).map((r: any) => [r.photos.id, toPhoto(r.photos)]));
       return [...unique.values()];
     },
     async knownNames() {
       const tags = await all((a, b) => db.from('tags').select('name').order('id').range(a, b));
-      const contacts = check(await db.from('contacts').select('name'));
+      const contacts = check(await db.from('contacts').select('name').is('deleted_at', null));
       return [...new Set([...tags, ...contacts].map((r: any) => r.name as string))].sort();
     },
     async listContacts() {
-      return check(await db.from('contacts').select('id,name,relation,phone,email,town').order('name')) as Contact[];
+      return check(await db.from('contacts').select('id,name,relation,phone,email,town').is('deleted_at', null).order('name')) as Contact[];
     },
     async saveContact({ id, ...row }) {
       const result = id ? await db.from('contacts').update(row).eq('id', id) : await db.from('contacts').insert(row);

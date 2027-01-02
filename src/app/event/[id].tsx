@@ -1,12 +1,15 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
 import { Linking, Pressable, ScrollView, View } from 'react-native';
 import { Text } from '../../ui/Text';
 import { store } from '../../data';
 import { clock, daysUntil, longDate, nextDate } from '../../lib/dates';
 import { C, SERIF } from '../../theme';
 import { Border, Button, goBack, Note, Round, Screen, useData } from '../../ui';
+import { confirmDelete } from '../../ui/confirm';
+import { refreshReminders } from '../../lib/reminders';
 
 function Fact({ icon, title, detail, onPress }: { icon: keyof typeof Ionicons.glyphMap; title: string; detail?: string; onPress?: () => void }) {
   return (
@@ -26,6 +29,16 @@ export default function EventDetails() {
   const event = events?.find((e) => e.id === id);
   const when = event && (nextDate(event, new Date()) ?? new Date(event.startsAt));
   const days = when ? daysUntil(when, new Date()) : -1;
+  const [problem, setProblem] = useState('');
+  const remove = async () => {
+    try {
+      await store.removeEvent(id);
+      store.listEvents().then(refreshReminders).catch(() => {});
+      goBack();
+    } catch (e) {
+      setProblem(e instanceof Error ? e.message : String(e));
+    }
+  };
 
   return (
     <Screen border={false}>
@@ -60,6 +73,10 @@ export default function EventDetails() {
                 <Text style={{ fontWeight: '600', color: C.ink }}>Reminders come 1 week before, 1 day before and that morning.</Text>
               </View>
               <Button quiet label="Edit event" onPress={() => router.push({ pathname: '/event/edit', params: { id } })} />
+              <View style={{ marginTop: 10 }}>
+                <Button quiet icon="trash-outline" label="Delete event" onPress={() => confirmDelete(`Delete ${event.title}?`, event.yearly ? 'It will be removed for everyone, for every year.' : 'It will be removed for everyone.', remove)} />
+              </View>
+              <Note bad>{problem}</Note>
             </>
           )}
         </View>

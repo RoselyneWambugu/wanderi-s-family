@@ -42,6 +42,22 @@ export function localStore(storage: KeyValue, keep: (image: LocalImage) => Promi
       const image = picked ? await keep(picked) : event.image;
       await change((db) => upsert(db.events, { ...event, image, id: event.id ?? newId() }));
     },
+    async removeEvent(id) {
+      await change((db) => {
+        db.events = db.events.filter((e) => e.id !== id);
+      });
+    },
+    async removePhoto(id) {
+      await change((db) => {
+        db.photos = db.photos.filter((p) => p.id !== id);
+        db.tags = db.tags.filter((t) => t.photoId !== id);
+      });
+    },
+    async removeContact(id) {
+      await change((db) => {
+        db.contacts = db.contacts.filter((c) => c.id !== id);
+      });
+    },
     async listAlbums() {
       const db = await read();
       return [...db.albums].reverse().map((album) => {

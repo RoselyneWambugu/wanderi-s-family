@@ -9,6 +9,7 @@ import { download } from '../../lib/download';
 import { galleryFor } from '../../lib/gallery';
 import { C } from '../../theme';
 import { Button, Field, goBack, Note, Round, Screen, useData } from '../../ui';
+import { confirmDelete } from '../../ui/confirm';
 import { ZoomViewer } from '../../ui/ZoomViewer';
 
 export default function PhotoView() {
@@ -126,6 +127,7 @@ export default function PhotoView() {
           <Round icon="chevron-back" label="Back" onPress={goBack} />
           <View style={{ flexDirection: 'row', gap: 12 }}>
             <Round icon="pricetag-outline" label="Name a person" filled={tagging} onPress={() => (tagging ? stopTagging() : setTagging(true))} />
+            <Round icon="trash-outline" label="Delete photo" onPress={() => p && confirmDelete('Delete this photo?', 'It will be removed from the album for everyone.', () => act(async () => { await store.removePhoto(p.id); goBack(); }))} />
             <Round icon="download-outline" label="Download photo" onPress={() => p && act(() => download([p.uri], 'Wanderi photo'))} />
           </View>
         </View>

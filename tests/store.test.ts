@@ -40,3 +40,16 @@ describe('on-phone store', () => {
     expect(saved.image).toBe('kept:pic');
   });
 });
+
+describe('deleting', () => {
+  it('removes a person and an event', async () => {
+    const saved = new Map<string, string>();
+    const store = localStore({ getItem: async (k) => saved.get(k) ?? null, setItem: async (k, v) => void saved.set(k, v) }, async (i) => i.uri);
+    await store.saveContact({ name: 'Kamau', phone: '0700000000', relation: '', email: '', town: '' });
+    await store.saveEvent({ title: 'Lunch', description: '', location: '', host: '', startsAt: new Date().toISOString(), yearly: true, image: null });
+    await store.removeContact((await store.listContacts())[0].id);
+    await store.removeEvent((await store.listEvents())[0].id);
+    expect(await store.listContacts()).toEqual([]);
+    expect(await store.listEvents()).toEqual([]);
+  });
+});
