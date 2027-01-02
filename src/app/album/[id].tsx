@@ -80,7 +80,7 @@ export default function Album() {
       <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: 20 }}>
         {!!photos?.length && (
           <View style={{ flex: 1 }}>
-            <Button icon="download-outline" label="Download album" busy={busy === 'save'} onPress={() => run('save', () => download(photos.map((p) => p.uri), title))} />
+            <Button icon="download-outline" label="Download album" busy={busy === 'save'} onPress={() => run('save', () => download(photos.map((p) => p.uri), title, (text) => setMessage({ text, bad: false })))} />
           </View>
         )}
         <View style={{ flex: photos?.length ? undefined : 1 }}>
