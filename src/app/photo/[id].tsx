@@ -9,6 +9,7 @@ import { download } from '../../lib/download';
 import { galleryFor } from '../../lib/gallery';
 import { C } from '../../theme';
 import { Button, Field, goBack, Note, Round, Screen, useData } from '../../ui';
+import { ZoomViewer } from '../../ui/ZoomViewer';
 
 export default function PhotoView() {
   const { id: opened } = useLocalSearchParams<{ id: string }>();
@@ -26,6 +27,13 @@ export default function PhotoView() {
   const [spot, setSpot] = useState<{ x: number; y: number } | null>(null);
   const [name, setName] = useState('');
   const [message, setMessage] = useState('');
+  const [tagging, setTagging] = useState(false); // a tap names a face instead of opening the photo
+  const [viewing, setViewing] = useState(false);
+  const stopTagging = () => {
+    setTagging(false);
+    setSpot(null);
+    setName('');
+  };
   const pages = useRef<FlatList<Photo>>(null);
   const pageHeight = height * 0.55;
   const shownTags = (tags.data ?? []).filter((t) => t.photoId === id);
@@ -33,8 +41,7 @@ export default function PhotoView() {
   const show = (next: number) => {
     if (next === index || next < 0 || next >= photos.length) return;
     setIndex(next);
-    setSpot(null);
-    setName('');
+    stopTagging();
     setMessage('');
   };
   const step = (by: number) => {
@@ -55,8 +62,7 @@ export default function PhotoView() {
     act(async () => {
       if (!spot || !who.trim()) return;
       await store.addTag({ photoId: id, name: who.trim(), ...spot });
-      setSpot(null);
-      setName('');
+      stopTagging();
       await Promise.all([tags.reload(), names.reload()]);
     });
   const untag = (t: Tag) => {
@@ -78,8 +84,9 @@ export default function PhotoView() {
         <View style={{ width: w, height: h }}>
           <Image source={item.uri} style={{ width: w, height: h }} contentFit="cover" />
           <Pressable
-            accessibilityLabel={current ? 'Tap a person to tag them' : undefined}
+            accessibilityLabel={current ? (tagging ? 'Tap a person to tag them' : 'Open full screen') : undefined}
             onPress={({ nativeEvent: e }: any) => {
+              if (!tagging) return setViewing(true);
               const x = (e.locationX ?? e.offsetX) / w;
               const y = (e.locationY ?? e.offsetY) / h;
               setSpot({ x: Math.min(Math.max(x, 0), 1), y: Math.min(Math.max(y, 0), 1) });
@@ -111,7 +118,10 @@ export default function PhotoView() {
       <View style={{ flex: 1, backgroundColor: C.night }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', padding: 16 }}>
           <Round icon="chevron-back" label="Back" onPress={goBack} />
-          <Round icon="download-outline" label="Download photo" onPress={() => p && act(() => download([p.uri], 'Wanderi photo'))} />
+          <View style={{ flexDirection: 'row', gap: 12 }}>
+            <Round icon="pricetag-outline" label="Name a person" filled={tagging} onPress={() => (tagging ? stopTagging() : setTagging(true))} />
+            <Round icon="download-outline" label="Download photo" onPress={() => p && act(() => download([p.uri], 'Wanderi photo'))} />
+          </View>
         </View>
         {spot && (
           // Above the photo, so the keyboard never covers it and nothing has to move out of its way.
@@ -130,7 +140,7 @@ export default function PhotoView() {
               <View style={{ flex: 1 }}>
                 <Button label="Save name" onPress={() => tag(name)} />
               </View>
-              <Button quiet label="Cancel" onPress={() => { setSpot(null); setName(''); }} />
+              <Button quiet label="Cancel" onPress={stopTagging} />
             </View>
           </View>
         )}
@@ -139,7 +149,7 @@ export default function PhotoView() {
             <FlatList
               ref={pages}
               data={photos}
-              extraData={[index, spot, tags.data]}
+              extraData={[index, spot, tags.data, tagging]}
               keyExtractor={(item) => item.id}
               renderItem={page}
               horizontal
@@ -164,6 +174,7 @@ export default function PhotoView() {
             </View>
           )}
           {!gallery.length && single.data === null && <Text style={{ color: '#fff', padding: 20 }}>This photo could not be found.</Text>}
+          {tagging && !spot && <Text style={{ color: C.cream, textAlign: 'center', paddingTop: 16 }}>Tap a face to name them</Text>}
           {/* Only shown when there is something to report, such as where a download went. */}
           {!!(message || single.error || tags.error) && (
             <Text accessibilityLiveRegion="polite" style={{ color: C.cream, padding: 20 }}>
@@ -173,6 +184,7 @@ export default function PhotoView() {
           <Note bad>{names.error}</Note>
         </ScrollView>
       </View>
+      {viewing && p && <ZoomViewer photo={p} onClose={() => setViewing(false)} />}
     </Screen>
   );
 }
