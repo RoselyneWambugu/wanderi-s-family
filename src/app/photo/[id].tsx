@@ -163,15 +163,13 @@ export default function PhotoView() {
               <Round icon="arrow-forward" label="Next photo" onPress={() => step(1)} />
             </View>
           )}
-          {p && (
-            <View style={{ paddingHorizontal: 20, paddingTop: 14 }}>
-              <Button quiet icon="download-outline" label="Download this photo" onPress={() => act(() => download([p.uri], 'Wanderi photo'))} />
-            </View>
-          )}
           {!gallery.length && single.data === null && <Text style={{ color: '#fff', padding: 20 }}>This photo could not be found.</Text>}
-          <Text accessibilityLiveRegion="polite" style={{ color: C.cream, padding: 20 }}>
-            {message || single.error || tags.error || 'Tap a face to add a name. Hold a name to remove it. Swipe to see more.'}
-          </Text>
+          {/* Only shown when there is something to report, such as where a download went. */}
+          {!!(message || single.error || tags.error) && (
+            <Text accessibilityLiveRegion="polite" style={{ color: C.cream, padding: 20 }}>
+              {message || single.error || tags.error}
+            </Text>
+          )}
           <Note bad>{names.error}</Note>
         </ScrollView>
       </View>
