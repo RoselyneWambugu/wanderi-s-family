@@ -57,22 +57,22 @@ export default function Albums() {
   return (
     <Screen>
       <Header title="Albums" />
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 24 }}>
+      {/* The search box stays put above whatever is listed, so typing never loses the keyboard. */}
+      <View style={{ paddingHorizontal: 20 }}>
         <Field label="Search photos by a person's name" value={name} onChangeText={setName} autoCorrect={false} />
-        {searching ? (
+        {searching && (
           <>
             <Button quiet label="Clear search" onPress={() => setName('')} />
             <Note bad={!!found?.error}>
               {found ? found.error || `${count} ${count === 1 ? 'photo' : 'photos'} with ${name.trim()}` : 'Searching'}
             </Note>
-            {found && (
-              <View style={{ marginHorizontal: -20 }}>
-                <PhotoGrid photos={found.photos} />
-              </View>
-            )}
           </>
-        ) : (
-          <>
+        )}
+      </View>
+      {searching ? (
+        found && <PhotoGrid photos={found.photos} />
+      ) : (
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 24 }}>
             {naming ? (
               <View style={{ marginBottom: 16, gap: 8 }}>
                 <Field label="Album title" autoFocus maxLength={120} value={title} onChangeText={setTitle} onSubmitEditing={create} />
@@ -95,10 +95,9 @@ export default function Albums() {
                 </Pressable>
               ))}
             </View>
-            <PhoneOnlyNote />
-          </>
-        )}
-      </ScrollView>
+          <PhoneOnlyNote />
+        </ScrollView>
+      )}
     </Screen>
   );
 }

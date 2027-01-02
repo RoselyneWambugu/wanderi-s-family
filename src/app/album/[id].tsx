@@ -1,6 +1,6 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 import { store } from '../../data';
 import { download } from '../../lib/download';
 import { pickImages } from '../../lib/pick';
@@ -90,7 +90,7 @@ export default function Album() {
       <View style={{ paddingHorizontal: 20 }}>
         <Note bad={message.bad || !!error}>{message.text || error}</Note>
       </View>
-      <ScrollView>{photos && <PhotoGrid photos={photos} />}</ScrollView>
+      {photos && <PhotoGrid photos={photos} />}
     </Screen>
   );
 }
