@@ -41,6 +41,7 @@ export default function Albums() {
   const create = async () => {
     const name = title.trim();
     if (!name) return setProblem('Give the album a title.');
+    if (busy) return;
     setBusy(true);
     try {
       const id = await store.createAlbum(name);

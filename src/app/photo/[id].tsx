@@ -29,6 +29,7 @@ export default function PhotoView() {
   const [message, setMessage] = useState('');
   const [tagging, setTagging] = useState(false); // a tap names a face instead of opening the photo
   const [viewing, setViewing] = useState(false);
+  const saving = useRef(false); // a second tap must not save the name twice
   const stopTagging = () => {
     setTagging(false);
     setSpot(null);
@@ -60,10 +61,15 @@ export default function PhotoView() {
   };
   const tag = (who: string) =>
     act(async () => {
-      if (!spot || !who.trim()) return;
-      await store.addTag({ photoId: id, name: who.trim(), ...spot });
-      stopTagging();
-      await Promise.all([tags.reload(), names.reload()]);
+      if (!spot || !who.trim() || saving.current) return;
+      saving.current = true;
+      try {
+        await store.addTag({ photoId: id, name: who.trim(), ...spot });
+        stopTagging();
+        await Promise.all([tags.reload(), names.reload()]);
+      } finally {
+        saving.current = false;
+      }
     });
   const untag = (t: Tag) => {
     const remove = () => act(async () => { await store.removeTag(t.id); await tags.reload(); });
