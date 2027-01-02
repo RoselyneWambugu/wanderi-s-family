@@ -16,7 +16,9 @@ export default function Calendar() {
   const { data: events = [], error } = useData(() => store.listEvents());
   const now = new Date();
   const [shown, setShown] = useState({ year: now.getFullYear(), month: now.getMonth() });
+  const [dayEvents, setDayEvents] = useState<{ day: number; list: FamilyEvent[] }>(); // a day with several
   const move = (by: number) => {
+    setDayEvents(undefined);
     const d = new Date(shown.year, shown.month + by, 1);
     setShown({ year: d.getFullYear(), month: d.getMonth() });
   };
@@ -51,7 +53,7 @@ export default function Calendar() {
                     <Pressable
                       disabled={!found.length}
                       accessibilityLabel={found.length ? `${day}, ${found.map((e) => e.title).join(', ')}` : String(day)}
-                      onPress={() => open(found[0])}
+                      onPress={() => (found.length > 1 ? setDayEvents({ day, list: found }) : open(found[0]))}
                       style={[s.day, found.length > 0 && { backgroundColor: C.gold }, isToday(day) && s.today]}
                     >
                       <Text style={{ color: found.length ? C.dark : C.cream, fontWeight: found.length ? '800' : '400' }}>{day}</Text>
@@ -62,6 +64,19 @@ export default function Calendar() {
             })}
           </View>
         </View>
+
+        {dayEvents && (
+          <View style={{ marginTop: 16 }}>
+            <Text style={s.heading}>Events on {dayEvents.day} {MONTHS[shown.month]}</Text>
+            {dayEvents.list.map((event) => (
+              <Pressable key={event.id} accessibilityRole="button" onPress={() => open(event)} style={s.row}>
+                <Ionicons name="calendar-outline" size={22} color={C.primary} />
+                <Text style={{ flex: 1, fontWeight: '700', fontSize: 16, color: C.ink }}>{event.title}</Text>
+                <Ionicons name="chevron-forward" size={20} color={C.mute} />
+              </Pressable>
+            ))}
+          </View>
+        )}
 
         <Text accessibilityRole="header" style={[s.heading, { marginTop: 20 }]}>Upcoming events</Text>
         {next ? (
