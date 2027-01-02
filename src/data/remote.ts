@@ -9,6 +9,15 @@ export function remoteStore(db: SupabaseClient, readBytes: (uri: string) => Prom
     if (result.error) throw new Error(result.error.message);
     return result.data as NonNullable<T>;
   };
+  // The database hands out at most 1000 rows at a time, so ask until there are no more.
+  const all = async (page: (from: number, to: number) => PromiseLike<{ data: any[] | null; error: { message: string } | null }>) => {
+    const rows: any[] = [];
+    for (let from = 0; ; from += 1000) {
+      const got = check(await page(from, from + 999));
+      rows.push(...got);
+      if (got.length < 1000) return rows;
+    }
+  };
   const url = (path: string) => db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
   const upload = async (folder: string, image: LocalImage) => {
     const path = `${folder}/${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}.jpg`;
@@ -63,7 +72,7 @@ export function remoteStore(db: SupabaseClient, readBytes: (uri: string) => Prom
       if (!row) throw new Error('The album could not be renamed.');
     },
     async listPhotos(albumId) {
-      return check(await db.from('photos').select('*').eq('album_id', albumId).order('created_at')).map(toPhoto);
+      return (await all((a, b) => db.from('photos').select('*').eq('album_id', albumId).order('created_at').order('id').range(a, b))).map(toPhoto);
     },
     async getPhoto(id) {
       const row = check(await db.from('photos').select('*').eq('id', id).maybeSingle());
@@ -87,12 +96,12 @@ export function remoteStore(db: SupabaseClient, readBytes: (uri: string) => Prom
     async searchPhotos(name) {
       const wanted = name.trim().replace(/[\\%_]/g, '\\$&');
       if (!wanted) return [];
-      const rows = check(await db.from('tags').select('photos(*)').ilike('name', `%${wanted}%`));
+      const rows = await all((a, b) => db.from('tags').select('photos(*)').ilike('name', `%${wanted}%`).order('id').range(a, b));
       const unique = new Map(rows.map((r: any) => [r.photos.id, toPhoto(r.photos)]));
       return [...unique.values()];
     },
     async knownNames() {
-      const tags = check(await db.from('tags').select('name'));
+      const tags = await all((a, b) => db.from('tags').select('name').order('id').range(a, b));
       const contacts = check(await db.from('contacts').select('name'));
       return [...new Set([...tags, ...contacts].map((r: any) => r.name as string))].sort();
     },
