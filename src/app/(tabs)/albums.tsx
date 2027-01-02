@@ -56,7 +56,7 @@ export default function Albums() {
 
   return (
     <Screen>
-      <Header title="Albums" subtitle="Everyone in the family can see these" />
+      <Header title="Albums" />
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 24 }}>
         <Field label="Search photos by a person's name" value={name} onChangeText={setName} autoCorrect={false} />
         {searching ? (
